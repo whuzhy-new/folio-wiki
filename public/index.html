@@ -1,50 +1,100 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-font="md">
+<html lang="zh-CN" data-theme="light" data-font="md" data-leading="normal" data-measure="normal">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#faf9f6" id="themeColorMeta" />
   <title>Folio — 轻盈的 Wikipedia 阅读器</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Non-blocking web fonts: system serif fonts render first, web fonts swap in when (and if) they arrive -->
   <link
-    href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,400&family=Noto+Serif+SC:wght@300;400;500;600;700&display=swap"
     rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,400&family=Noto+Serif+SC:wght@300;400;500;600;700&display=swap"
+    media="print"
+    onload="this.media='all'"
   />
+  <noscript>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,400&family=Noto+Serif+SC:wght@300;400;500;600;700&display=swap"
+    />
+  </noscript>
   <link rel="stylesheet" href="./styles.css" />
+  <script>
+    // Apply theme before first paint to avoid a flash (supports "auto" = follow system)
+    (function () {
+      try {
+        var th = localStorage.getItem('folio_theme') || 'auto';
+        if (th === 'auto') th = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = th;
+        ['font', 'leading', 'measure'].forEach(function (k) {
+          var v = localStorage.getItem('folio_' + k);
+          if (v) document.documentElement.dataset[k] = v;
+        });
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
+  <a class="skip-link" href="#app" data-i18n="skip">跳到正文</a>
+
   <!-- 顶部极简导航栏 -->
   <header class="topbar" id="topbar">
     <div class="topbar-inner">
       <div class="topbar-left">
-        <a href="#/" class="brand" id="brandBtn" aria-label="返回首页">
+        <a href="#/" class="brand" id="brandBtn" data-i18n-attr="aria-label:brandAria">
           <span class="brand-mark">W</span>
           <span class="brand-name">Folio</span>
         </a>
-        <div class="lang-switch" role="group" aria-label="切换语言">
+        <div class="lang-switch" role="group" data-i18n-attr="aria-label:langGroup">
           <button class="lang-btn active" data-lang="zh">中文</button>
           <button class="lang-btn" data-lang="en">EN</button>
         </div>
       </div>
 
       <div class="topbar-search" id="topbarSearch">
-        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <circle cx="11" cy="11" r="7"></circle>
           <path d="M21 21l-4.35-4.35"></path>
         </svg>
         <input
           type="text"
           id="globalSearchInput"
-          placeholder="搜索词条… (按 / 聚焦)"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded="false"
+          aria-controls="searchDropdown"
+          enterkeyhint="search"
           autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
         />
         <kbd class="search-kbd">/</kbd>
-        <div class="search-dropdown hidden" id="searchDropdown"></div>
+        <div class="search-dropdown hidden" id="searchDropdown" role="listbox"></div>
       </div>
 
       <div class="topbar-actions">
-        <button class="icon-btn" id="randomBtn" title="随机条目" aria-label="随机条目">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <button class="icon-btn only-mobile" id="searchToggleBtn" data-i18n-attr="aria-label:searchToggle;title:searchToggle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M21 21l-4.35-4.35"></path>
+          </svg>
+        </button>
+
+        <button class="icon-btn hidden" id="findBtn" data-i18n-attr="aria-label:findInPage;title:findInPage">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M4 5h10M4 10h6M4 15h5"></path>
+            <circle cx="16" cy="15" r="3.5"></circle>
+            <path d="M18.6 17.6L21 20"></path>
+          </svg>
+        </button>
+
+        <button class="icon-btn" id="randomBtn" data-i18n-attr="aria-label:random;title:random">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <rect x="3" y="3" width="18" height="18" rx="4"></rect>
             <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"></circle>
             <circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"></circle>
@@ -55,46 +105,74 @@
         </button>
 
         <div class="appearance-wrap">
-          <button class="icon-btn" id="appearanceBtn" title="阅读外观" aria-label="阅读外观">
+          <button class="icon-btn" id="appearanceBtn" aria-haspopup="dialog" aria-expanded="false" data-i18n-attr="aria-label:appearance;title:appearance">
             <span class="aa-label">Aa</span>
           </button>
-          <div class="appearance-popover hidden" id="appearancePopover">
+          <div class="appearance-popover hidden" id="appearancePopover" role="dialog" data-i18n-attr="aria-label:appearance">
             <div class="pop-section">
-              <div class="pop-label">主题</div>
+              <div class="pop-label" data-i18n="theme">主题</div>
               <div class="theme-pills">
-                <button class="theme-pill active" data-theme="light">纸白</button>
-                <button class="theme-pill" data-theme="sepia">暖黄</button>
-                <button class="theme-pill" data-theme="dark">墨黑</button>
+                <button class="theme-pill" data-theme="auto" data-i18n="themeAuto">跟随系统</button>
+                <button class="theme-pill" data-theme="light" data-i18n="themeLight">纸白</button>
+                <button class="theme-pill" data-theme="sepia" data-i18n="themeSepia">暖黄</button>
+                <button class="theme-pill" data-theme="dark" data-i18n="themeDark">墨黑</button>
               </div>
             </div>
             <div class="pop-section">
-              <div class="pop-label">字号</div>
+              <div class="pop-label" data-i18n="fontSize">字号</div>
               <div class="font-pills">
-                <button class="font-pill" data-font="sm">小</button>
-                <button class="font-pill active" data-font="md">标准</button>
-                <button class="font-pill" data-font="lg">大</button>
+                <button class="font-pill" data-font="sm" data-i18n="fontSm">小</button>
+                <button class="font-pill" data-font="md" data-i18n="fontMd">标准</button>
+                <button class="font-pill" data-font="lg" data-i18n="fontLg">大</button>
+                <button class="font-pill" data-font="xl" data-i18n="fontXl">特大</button>
+                <button class="font-pill" data-font="xxl" data-i18n="fontXxl">超大</button>
+              </div>
+            </div>
+            <div class="pop-section">
+              <div class="pop-label" data-i18n="leading">行距</div>
+              <div class="font-pills">
+                <button class="leading-pill" data-leading="tight" data-i18n="leadTight">紧凑</button>
+                <button class="leading-pill" data-leading="normal" data-i18n="leadNormal">标准</button>
+                <button class="leading-pill" data-leading="loose" data-i18n="leadLoose">宽松</button>
+              </div>
+            </div>
+            <div class="pop-section">
+              <div class="pop-label" data-i18n="measure">版心宽度</div>
+              <div class="font-pills">
+                <button class="measure-pill" data-measure="narrow" data-i18n="measureNarrow">窄</button>
+                <button class="measure-pill" data-measure="normal" data-i18n="measureNormal">标准</button>
+                <button class="measure-pill" data-measure="wide" data-i18n="measureWide">宽</button>
               </div>
             </div>
             <div class="pop-section">
               <div class="pop-label-row">
-                <span class="pop-label">思源宋体字重</span>
+                <span class="pop-label" data-i18n="serifWeight">思源宋体字重</span>
                 <span class="pop-value" id="weightValueLabel">400</span>
               </div>
-              <input
-                type="range"
-                id="weightSlider"
-                class="weight-slider"
-                min="300"
-                max="700"
-                step="50"
-                value="400"
-              />
+              <input type="range" id="weightSlider" class="weight-slider" min="300" max="700" step="50" value="400" />
               <div class="weight-pills">
-                <button class="weight-pill" data-weight="300">纤细</button>
-                <button class="weight-pill active" data-weight="400">常规</button>
-                <button class="weight-pill" data-weight="500">适中</button>
-                <button class="weight-pill" data-weight="600">偏粗</button>
+                <button class="weight-pill" data-weight="300" data-i18n="weightThin">纤细</button>
+                <button class="weight-pill" data-weight="400" data-i18n="weightRegular">常规</button>
+                <button class="weight-pill" data-weight="500" data-i18n="weightMedium">适中</button>
+                <button class="weight-pill" data-weight="600" data-i18n="weightBold">偏粗</button>
               </div>
+            </div>
+            <div class="pop-section only-zh" id="variantSection">
+              <div class="pop-label" data-i18n="variant">中文字形</div>
+              <div class="font-pills">
+                <button class="variant-pill" data-variant="zh-cn" data-i18n="variantCn">简体</button>
+                <button class="variant-pill" data-variant="zh-tw" data-i18n="variantTw">繁體（臺灣）</button>
+                <button class="variant-pill" data-variant="zh-hk" data-i18n="variantHk">繁體（香港）</button>
+              </div>
+            </div>
+            <div class="pop-section">
+              <label class="pop-switch">
+                <input type="checkbox" id="focusToggle" />
+                <span>
+                  <strong data-i18n="focusMode">专注阅读</strong>
+                  <small data-i18n="focusModeHint">隐藏目录与信息栏（快捷键 Z）</small>
+                </span>
+              </label>
             </div>
           </div>
         </div>
@@ -103,11 +181,22 @@
     <div class="reading-progress" id="readingProgress"></div>
   </header>
 
+  <!-- 页内查找条 -->
+  <div class="findbar hidden" id="findBar" role="search">
+    <input type="search" id="findInput" autocomplete="off" spellcheck="false" enterkeyhint="search" data-i18n-attr="placeholder:findPlaceholder;aria-label:findInPage" />
+    <span class="find-count" id="findCount" aria-live="polite"></span>
+    <button class="icon-btn small" id="findPrev" data-i18n-attr="aria-label:findPrev;title:findPrev">↑</button>
+    <button class="icon-btn small" id="findNext" data-i18n-attr="aria-label:findNext;title:findNext">↓</button>
+    <button class="icon-btn small" id="findClose" data-i18n-attr="aria-label:findClose;title:findClose">&times;</button>
+  </div>
+
+  <div class="offline-bar hidden" id="offlineBar" role="status"></div>
+
   <!-- 主内容区 -->
-  <main id="app" class="app-main">
+  <main id="app" class="app-main" tabindex="-1">
     <div class="loading-shell">
       <div class="spinner"></div>
-      <p>正在加载真实百科数据…</p>
+      <p data-i18n="loadingHome">正在加载发现页…</p>
     </div>
   </main>
 
@@ -115,26 +204,29 @@
   <div class="hover-card hidden" id="hoverCard" role="tooltip"></div>
 
   <!-- 脚注引用气泡 -->
-  <div class="ref-popover hidden" id="refPopover" role="dialog" aria-label="参考文献"></div>
+  <div class="ref-popover hidden" id="refPopover" role="dialog"></div>
 
   <!-- 高清媒体灯箱 -->
   <div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true">
-    <button class="lightbox-close" id="lightboxClose" aria-label="关闭">&times;</button>
-    <button class="lightbox-nav prev" id="lightboxPrev" aria-label="上一张">&#8249;</button>
-    <div class="lightbox-stage">
+    <button class="lightbox-close" id="lightboxClose" data-i18n-attr="aria-label:lightboxClose">&times;</button>
+    <button class="lightbox-nav prev" id="lightboxPrev" data-i18n-attr="aria-label:lightboxPrev">&#8249;</button>
+    <div class="lightbox-stage" id="lightboxStage">
       <img id="lightboxImg" src="" alt="" />
-      <div class="lightbox-caption" id="lightboxCaption"></div>
+      <div class="lightbox-caption">
+        <span id="lightboxCaption"></span>
+        <a id="lightboxFile" class="lightbox-file hidden" target="_blank" rel="noopener" data-i18n="lightboxFile">文件页 ↗</a>
+      </div>
     </div>
-    <button class="lightbox-nav next" id="lightboxNext" aria-label="下一张">&#8250;</button>
+    <button class="lightbox-nav next" id="lightboxNext" data-i18n-attr="aria-label:lightboxNext">&#8250;</button>
   </div>
 
   <!-- 轻提示 Toast -->
-  <div class="toast hidden" id="toast"></div>
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Folio Prototype · 内容来源于 <a href="https://www.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>，遵循 <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> 协议</span>
-      <span class="footer-meta" id="dataStatusMeta">真实快照 + 实时 API</span>
+      <span><span data-i18n="footerSource">内容来源于</span> <a href="https://www.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></span>
+      <span class="footer-meta" id="dataStatusMeta"></span>
     </div>
   </footer>
 

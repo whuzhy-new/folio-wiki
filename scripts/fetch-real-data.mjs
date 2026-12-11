@@ -1,11 +1,18 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const OUT_DIR = path.resolve('/Users/bytedance/.gemini/antigravity/scratch/wiki-reader/public/data');
+const OUT_DIR = fileURLToPath(new URL('../public/data', import.meta.url));
 const HEADERS = {
   'User-Agent': 'FolioWikiProto/0.1 (https://github.com/folio-wiki; dev@example.org)',
   'Accept': 'application/json',
 };
+
+function stripParsoidBloat(html = '') {
+  return html
+    .replace(/\s(?:data-mw|data-parsoid|data-mw-variant|about)=(?:'[^']*'|"[^"]*")/g, '')
+    .replace(/\sid="mw[A-Za-z0-9_-]{2,4}"/g, '');
+}
 
 async function fetchJson(url, extraHeaders = {}) {
   const res = await fetch(url, { headers: { ...HEADERS, ...extraHeaders } });
@@ -37,7 +44,7 @@ async function fetchArticle(lang, title, extraHeaders = {}) {
     fetchText(`${base}/page/html/${encoded}`, extraHeaders),
     fetchJson(`${base}/page/media-list/${encoded}`, extraHeaders).catch(() => ({ items: [] })),
   ]);
-  return { lang, queryTitle: title, summary, html, media };
+  return { lang, queryTitle: title, summary, html: stripParsoidBloat(html), media };
 }
 
 async function main() {

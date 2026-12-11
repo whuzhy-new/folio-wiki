@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Folio Parsoid Protocol Regression Suite</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .lab-wrap { max-width: 960px; margin: 24px auto 64px; padding: 0 20px; }
+    .lab-summary { padding: 14px 18px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--bg-elevated); margin-bottom: 20px; font-size: 14px; }
+    .lab-summary.pass { border-color: #16a34a; }
+    .lab-summary.fail { border-color: #dc2626; }
+    .lab-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 4px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="lab-wrap">
+    <h1>Parsoid Protocol Regression Suite</h1>
+    <div id="labSummary" class="lab-summary">Running checks…</div>
+    <div id="labNotices"></div>
+    <div id="labRender" class="wiki-prose"></div>
+  </div>
+
+  <script type="module">
+    import { cleanWikipediaHtml } from './parser.js';
+
+    const SAMPLE_HTML = `
+      <div class="shortdescription">Protocol sample</div>
+      <span id="coordinates"><span class="geo-dec">48.8566°N 2.3522°E</span></span>
+      <table class="ambox"><tr><td class="mbox-text">本条目需要补充更多来源以供查证。</td></tr></table>
+
+      <table class="infobox">
+        <caption>巴黎<br/>Paris</caption>
+        <tr><th>国家</th><td><a href="./法国">法国</a></td></tr>
+        <tr><th>覆盖率</th><td><a href="./50%25">50%</a></td></tr>
+      </table>
+
+      <p>导语引用测试<sup id="cite_ref-1" class="mw-ref"><a href="./巴黎#cite_note-1">[1]</a></sup>，
+         页内章节跳转 <a class="mw-selflink-fragment" href="./巴黎#气候与选举">见气候与选举</a>，
+         跨词条章节跳转 <a href="./Philosophy_of_mathematics#Formalism">形式主义</a>，
+         自链接 <a class="mw-selflink">巴黎</a>，
+         红链 <a class="new" href="./不存在的词条?action=edit&amp;redlink=1">未创建词条</a>，
+         行内标注<span class="noprint Inline-Template">[<i>来源请求</i>]</span>。</p>
+
+      <h2 id="公式与代码">公式与代码</h2>
+      <p>仅含隐藏 MathML 的公式不应被误删：
+        <span class="mwe-math-element" typeof="mw:Extension/math" data-mw='{"name":"math"}'>
+          <span class="mwe-math-mathml-inline" style="display: none;"><math><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup><mo>=</mo><msup><mi>c</mi><mn>2</mn></msup></math></span>
+        </span>
+      </p>
+      <p>化学式：<span typeof="mw:Extension/chem" class="mwe-math-element"><span>H<sub>2</sub>O</span></span></p>
+      <div class="mw-highlight" typeof="mw:Extension/syntaxhighlight"><pre><code>print("Hello, Folio")</code></pre></div>
+
+      <h2 id="地图与媒体">地图与媒体</h2>
+      <div class="mw-kartographer-map" typeof="mw:Extension/kartographer" data-lat="48.8566" data-lon="2.3522" data-zoom="13"></div>
+      <div class="mw-kartographer-map" id="emptyMapNoCoords"></div>
+      <ul class="gallery" typeof="mw:Extension/gallery">
+        <li class="gallerybox" style="width:155px">
+          <div class="thumb" style="width:150px"><img src="//upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Tour_Eiffel_Wikimedia_Commons.jpg/200px-Tour_Eiffel_Wikimedia_Commons.jpg" resource="./文件:Tour_Eiffel_Wikimedia_Commons.jpg" data-file-width="1200" width="120" height="180" alt="埃菲尔铁塔" /></div>
+          <div class="gallerytext">埃菲尔铁塔</div>
+        </li>
+      </ul>
+      <audio src="//upload.wikimedia.org/score.ogg"><source src="//upload.wikimedia.org/score.ogg" type="audio/ogg" /></audio>
+
+      <h2 id="气候与选举">气候与选举</h2>
+      <h3 id="政党色与中性色">政党色与中性色</h3>
+      <h4 id="深层四级标题">深层四级标题</h4>
+      <table class="wikitable sortable">
+        <tr><th>政党</th><th>色块</th><th>得票</th></tr>
+        <tr>
+          <td style="background-color: #ffffff; color: #000000">中性白底（应清除）</td>
+          <td id="partyCell" style="background-color: #2563eb; color: #ffffff">政党蓝（应保留）</td>
+          <td>42%</td>
+        </tr>
+        <tr>
+          <td>第二党</td>
+          <td id="goldCell" style="background-color: gold">命名金色（应保留）</td>
+          <td>58%</td>
+        </tr>
+      </table>
+
+      <h2 id="参考文献">参考文献</h2>
+      <ol class="mw-references references">
+        <li id="cite_note-1">
+          <span class="mw-cite-backlink"><a href="./巴黎#cite_ref-1" class="mw-selflink-fragment">↑</a></span>
+          <span class="mw-reference-text">示例文献内容。</span>
+        </li>
+      </ol>
+
+      <div class="navbox"><table><tr><th>法国城市导航</th><td><ul><li><a href="./里昂">里昂</a></li><li><a href="./马赛">马赛</a></li></ul></td></tr></table></div>
+    `;
+
+    const summary = { title: '巴黎', titles: { canonical: '巴黎', normalized: '巴黎' } };
+    // Test empty-map removal separately without page-level geo fallback
+    const emptyMapTest = cleanWikipediaHtml('<div class="mw-kartographer-map"></div>', 'zh', summary);
+
+    const parsed = cleanWikipediaHtml(SAMPLE_HTML, 'zh', summary);
+    document.getElementById('labRender').innerHTML = parsed.html;
+
+    const checks = [
+      ['Footnote [1] converted to .wiki-ref-link', () => Boolean(document.querySelector('a.wiki-ref-link[data-ref-target="cite_note-1"]'))],
+      ['Reference backlink ↑ converted to in-page .wiki-anchor-link', () => Boolean(document.querySelector('a.wiki-anchor-link[data-scroll-target="cite_ref-1"]'))],
+      ['Self-page section link converted to .wiki-anchor-link', () => Boolean(document.querySelector('a.wiki-anchor-link[data-scroll-target="气候与选举"]'))],
+      ['Cross-article #section link carries ?s=Formalism & data-wiki-hash', () => {
+        const a = document.querySelector('a[data-wiki-title="Philosophy_of_mathematics"]');
+        return a && a.dataset.wikiHash === 'Formalism' && a.getAttribute('href').includes('?s=Formalism');
+      }],
+      ['Percent-encoded title (50%) decoded safely once', () => {
+        const html = parsed.infoboxes[0]?.items.find((i) => i.label === '覆盖率')?.html || '';
+        return html.includes('data-wiki-title="50%"');
+      }],
+      ['TOC includes h2, h3, and h4 (excludes navbox)', () => parsed.toc.some((t) => t.level === 4 && t.text === '深层四级标题')],
+      ['Hidden MathML un-hidden when no fallback img exists', () => {
+        const m = document.querySelector('.mwe-math-mathml-inline');
+        return Boolean(m && m.style.display !== 'none');
+      }],
+      ['Semantic chromatic inline colors (#2563eb & gold) preserved, neutral #fff stripped', () => {
+        const party = document.getElementById('partyCell');
+        const gold = document.getElementById('goldCell');
+        const neutral = party?.previousElementSibling;
+        return party?.classList.contains('wiki-colored') && gold?.classList.contains('wiki-colored') && !neutral?.getAttribute('style');
+      }],
+      ['ambox extracted into structured notices', () => parsed.notices.length === 1 && parsed.notices[0].includes('补充更多来源')],
+      ['navbox collapsed into details.wiki-related at article end', () => Boolean(document.querySelector('details.wiki-related'))],
+      ['Inline [来源请求] preserved instead of stripped with .noprint', () => document.body.textContent.includes('来源请求')],
+      ['Geo coordinates extracted from #coordinates', () => parsed.geo && Math.abs(parsed.geo.lat - 48.8566) < 0.01],
+      ['Kartographer map gets OpenStreetMap link; truly empty map shell removed', () => Boolean(document.querySelector('.wiki-map-link')) && !emptyMapTest.html.includes('mw-kartographer-map')],
+      ['Chinese resource="./文件:..." resolved to Special:FilePath original URL', () => parsed.gallery.some((g) => g.src.includes('Special:FilePath/Tour_Eiffel'))],
+      ['data-mw bookkeeping attributes stripped', () => !parsed.html.includes('data-mw=')],
+    ];
+
+    const results = checks.map(([name, fn]) => ({ name, ok: Boolean(fn()) }));
+    const passed = results.filter((r) => r.ok).length;
+    const sumEl = document.getElementById('labSummary');
+    sumEl.classList.add(passed === results.length ? 'pass' : 'fail');
+    sumEl.innerHTML = `<strong>${passed} / ${results.length} protocol checks passed</strong>
+      <ul class="lab-list">${results.map((r) => `<li>${r.ok ? '✅' : '❌'} ${r.name}</li>`).join('')}</ul>`;
+    window.__PROTOCOL_RESULTS__ = { passed, total: results.length, results };
+  </script>
+</body>
+</html>
