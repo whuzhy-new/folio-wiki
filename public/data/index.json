@@ -1,0 +1,93 @@
+{
+  "generatedAt": "2026-12-11T16:21:34.454Z",
+  "articles": [
+    {
+      "key": "zh:艾伦·图灵",
+      "lang": "zh",
+      "canonical": "艾伦·图灵",
+      "title": "艾伦·图灵",
+      "description": "英国数学家、逻辑学家、密码学家和计算机科学家",
+      "extract": "艾伦·麦席森·图灵，英国计算机科学家、数学家、逻辑学家、密码分析学家、哲学家及数理生物学家。他是理论计算机科学之父，曾提出图灵机模型，形式化算法和计算等概念，成为通用型电脑的一种模型。\n",
+      "type": "standard",
+      "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Alan_turing_header.jpg/330px-Alan_turing_header.jpg?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "file": "data/article_zh_01.json"
+    },
+    {
+      "key": "zh:包豪斯",
+      "lang": "zh",
+      "canonical": "包豪斯",
+      "title": "包豪斯",
+      "description": "世界遗产",
+      "extract": "国立包豪斯学校，通常简称包豪斯（Bauhaus），是一所位于德国魏玛的艺术和建筑学校，讲授并发展设计教育。“Bauhaus”由德文“Bau”和“Haus”组成，由建筑师瓦尔特·格罗皮乌斯在1919年时创立于魏玛。学校经历了三个时期：1919年至1925年魏玛时期、1925年至1932年德绍时期和1932年至1933年柏林时期，以及三任校长：1919年至1925年的瓦尔特·格罗皮乌斯、1925年至1930年的汉斯·迈耶以及1930至1933年的密斯·凡德罗，1933年在纳粹政权的压迫下，包豪斯宣布关闭，同年也是魏玛共和的结束。\n",
+      "type": "standard",
+      "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Das_Bauhaus%2C_Dessau%2C_DDR_May_1990_%285288787560%29.jpg/330px-Das_Bauhaus%2C_Dessau%2C_DDR_May_1990_%285288787560%29.jpg?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "file": "data/article_zh_02.json"
+    },
+    {
+      "key": "zh:旅行者1号",
+      "lang": "zh",
+      "canonical": "旅行者1号",
+      "title": "旅行者1号",
+      "description": "美國太空探測器",
+      "extract": "旅行者1号（英语：Voyager 1）是美国国家航空航天局（NASA）研制的无人空间探测器，于1977年9月5日发射。旅行者1号最初用于研究外太阳系，后来任务延伸至太阳圈边界与星际物质。2012年8月25日，旅行者1号穿越日球层顶，成为有史以来第一艘进入星际空间的航天器。 截至2026年3月，旅行者1号距地球约172.59 AU（25.8 × 109 km；16.0 × 109 mi）， 是距离地球最远的人造物体。 自2026年11月18日起，旅行者1号距离地球超过一光日，这代表地面发射的信号至少需要24小时才能被旅行者1号接收到，而传回地球时已经是两天后了。与此同时，旅行者1号的“双胞胎”旅行者2号已抵达距地球二十光时的位置，在2035年，它也会到达一光日处。 \n",
+      "type": "standard",
+      "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Voyager_spacecraft_model.png/330px-Voyager_spacecraft_model.png?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "file": "data/article_zh_03.json"
+    },
+    {
+      "key": "zh:苹果_(消歧义)",
+      "lang": "zh",
+      "canonical": "苹果_(消歧义)",
+      "title": "苹果 (消歧义)",
+      "description": "维基媒体消歧义页",
+      "extract": "苹果 是一种水果，也指：\n",
+      "type": "disambiguation",
+      "thumbnail": null,
+      "file": "data/article_zh_04.json"
+    },
+    {
+      "key": "en:Alan_Turing",
+      "lang": "en",
+      "canonical": "Alan_Turing",
+      "title": "Alan Turing",
+      "description": "English computer scientist (1912–1954)",
+      "extract": "Alan Mathison Turing was an English mathematician and logician widely regarded as the father of theoretical computer science. He formalised the concepts of algorithm and computation with the Turing machine, a model of a general-purpose computer, and his contributions to cryptanalysis helped the Allies of World War II decipher messages encrypted by the German Enigma machine. He also contributed the Turing test to philosophy of artificial intelligence and the Turing pattern concept to mathematical and theoretical biology.",
+      "type": "standard",
+      "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Alan_turing_header.jpg/330px-Alan_turing_header.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "file": "data/article_en_05.json"
+    },
+    {
+      "key": "en:Bauhaus",
+      "lang": "en",
+      "canonical": "Bauhaus",
+      "title": "Bauhaus",
+      "description": "German art school and art movement",
+      "extract": "The Staatliches Bauhaus, commonly known as the Bauhaus, was a German art school operational from 1919 to 1933 that combined crafts and the fine arts. The school became famous for its approach to design, which attempted to unify individual artistic vision with the principles of mass production and emphasis on function.",
+      "type": "standard",
+      "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/6265_Dessau.JPG/330px-6265_Dessau.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "file": "data/article_en_06.json"
+    },
+    {
+      "key": "en:Voyager_1",
+      "lang": "en",
+      "canonical": "Voyager_1",
+      "title": "Voyager 1",
+      "description": "NASA space probe launched in 1977",
+      "extract": "Voyager 1 is a space probe launched by NASA on September 5, 1977, as part of the Voyager program, to study the outer Solar System and the interstellar space beyond the Sun's heliosphere. At a distance of 173.02 AU as of November 2026, it is the most distant human-made object from Earth.",
+      "type": "standard",
+      "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Voyager_spacecraft_model.png/330px-Voyager_spacecraft_model.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "file": "data/article_en_07.json"
+    },
+    {
+      "key": "en:Apple_(disambiguation)",
+      "lang": "en",
+      "canonical": "Apple_(disambiguation)",
+      "title": "Apple (disambiguation)",
+      "description": "Topics referred to by the same term",
+      "extract": "An apple is an edible fruit.",
+      "type": "disambiguation",
+      "thumbnail": null,
+      "file": "data/article_en_08.json"
+    }
+  ]
+}

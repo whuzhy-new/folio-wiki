@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-font="md">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Folio — 轻盈的 Wikipedia 阅读器</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,400&family=Noto+Serif+SC:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- 顶部极简导航栏 -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a href="#/" class="brand" id="brandBtn" aria-label="返回首页">
+          <span class="brand-mark">W</span>
+          <span class="brand-name">Folio</span>
+        </a>
+        <div class="lang-switch" role="group" aria-label="切换语言">
+          <button class="lang-btn active" data-lang="zh">中文</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+        </div>
+      </div>
+
+      <div class="topbar-search" id="topbarSearch">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M21 21l-4.35-4.35"></path>
+        </svg>
+        <input
+          type="text"
+          id="globalSearchInput"
+          placeholder="搜索词条… (按 / 聚焦)"
+          autocomplete="off"
+        />
+        <kbd class="search-kbd">/</kbd>
+        <div class="search-dropdown hidden" id="searchDropdown"></div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="randomBtn" title="随机条目" aria-label="随机条目">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+            <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"></circle>
+            <circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"></circle>
+            <circle cx="12" cy="12" r="1.2" fill="currentColor"></circle>
+            <circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"></circle>
+            <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"></circle>
+          </svg>
+        </button>
+
+        <div class="appearance-wrap">
+          <button class="icon-btn" id="appearanceBtn" title="阅读外观" aria-label="阅读外观">
+            <span class="aa-label">Aa</span>
+          </button>
+          <div class="appearance-popover hidden" id="appearancePopover">
+            <div class="pop-section">
+              <div class="pop-label">主题</div>
+              <div class="theme-pills">
+                <button class="theme-pill active" data-theme="light">纸白</button>
+                <button class="theme-pill" data-theme="sepia">暖黄</button>
+                <button class="theme-pill" data-theme="dark">墨黑</button>
+              </div>
+            </div>
+            <div class="pop-section">
+              <div class="pop-label">字号</div>
+              <div class="font-pills">
+                <button class="font-pill" data-font="sm">小</button>
+                <button class="font-pill active" data-font="md">标准</button>
+                <button class="font-pill" data-font="lg">大</button>
+              </div>
+            </div>
+            <div class="pop-section">
+              <div class="pop-label-row">
+                <span class="pop-label">思源宋体字重</span>
+                <span class="pop-value" id="weightValueLabel">400</span>
+              </div>
+              <input
+                type="range"
+                id="weightSlider"
+                class="weight-slider"
+                min="300"
+                max="700"
+                step="50"
+                value="400"
+              />
+              <div class="weight-pills">
+                <button class="weight-pill" data-weight="300">纤细</button>
+                <button class="weight-pill active" data-weight="400">常规</button>
+                <button class="weight-pill" data-weight="500">适中</button>
+                <button class="weight-pill" data-weight="600">偏粗</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="reading-progress" id="readingProgress"></div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main id="app" class="app-main">
+    <div class="loading-shell">
+      <div class="spinner"></div>
+      <p>正在加载真实百科数据…</p>
+    </div>
+  </main>
+
+  <!-- 站内链接悬停预览卡片 -->
+  <div class="hover-card hidden" id="hoverCard" role="tooltip"></div>
+
+  <!-- 脚注引用气泡 -->
+  <div class="ref-popover hidden" id="refPopover" role="dialog" aria-label="参考文献"></div>
+
+  <!-- 高清媒体灯箱 -->
+  <div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true">
+    <button class="lightbox-close" id="lightboxClose" aria-label="关闭">&times;</button>
+    <button class="lightbox-nav prev" id="lightboxPrev" aria-label="上一张">&#8249;</button>
+    <div class="lightbox-stage">
+      <img id="lightboxImg" src="" alt="" />
+      <div class="lightbox-caption" id="lightboxCaption"></div>
+    </div>
+    <button class="lightbox-nav next" id="lightboxNext" aria-label="下一张">&#8250;</button>
+  </div>
+
+  <!-- 轻提示 Toast -->
+  <div class="toast hidden" id="toast"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Folio Prototype · 内容来源于 <a href="https://www.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>，遵循 <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> 协议</span>
+      <span class="footer-meta" id="dataStatusMeta">真实快照 + 实时 API</span>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
